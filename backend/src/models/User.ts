@@ -1,0 +1,58 @@
+import mongoose from "mongoose";
+
+const { Schema } = mongoose;
+
+export interface IUser extends mongoose.Document {
+  email: string;
+  passwordHash: string;
+  name?: string;
+  phone?: string;
+  roles: string[];
+  tier: string;
+  notificationPrefs: {
+    email: boolean;
+    whatsapp: boolean;
+    telegram: boolean;
+  };
+  consent?: {
+    autoApply?: boolean;
+    timestamp?: Date;
+  };
+  resumeId?: mongoose.Types.ObjectId;
+  preferredRoles?: string[];
+  experienceYears?: number;
+  aiMatching?: {
+    enabled: boolean;
+    lastMatchedAt?: Date;
+  };
+}
+
+const UserSchema = new Schema<IUser>(
+  {
+    email: { type: String, required: true, unique: true, index: true },
+    passwordHash: { type: String, required: true },
+    name: String,
+    phone: String,
+    roles: { type: [String], default: ["user"] },
+    tier: { type: String, default: "free" },
+    notificationPrefs: {
+      email: { type: Boolean, default: true },
+      whatsapp: { type: Boolean, default: false },
+      telegram: { type: Boolean, default: false },
+    },
+    consent: {
+      autoApply: { type: Boolean, default: false },
+      timestamp: Date,
+    },
+    resumeId: { type: Schema.Types.ObjectId, ref: "Resume" },
+    preferredRoles: [String],
+    experienceYears: Number,
+    aiMatching: {
+      enabled: { type: Boolean, default: true },
+      lastMatchedAt: Date,
+    },
+  },
+  { timestamps: true }
+);
+
+export const User = mongoose.model<IUser>("User", UserSchema);
